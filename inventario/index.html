@@ -76,6 +76,11 @@
     color:var(--gris);border-radius:3px;font:inherit;font-size:.7rem;cursor:pointer;vertical-align:1px}
   .copiar:focus-visible{outline:2px solid var(--accion);outline-offset:2px}
   .copiar.ok{color:var(--accion);border-color:var(--accion)}
+  /* Cuántos productos terminados usan la pieza; 0 = falta cargar la relación */
+  .pt-n{display:inline-block;margin-left:.4rem;padding:0 .35rem;border-radius:2px;font-size:.7rem;font-weight:600;
+    border:1px solid var(--linea);color:var(--gris);vertical-align:1px;white-space:nowrap}
+  .pt-n.cero{border-color:var(--alarma);background:var(--alarma);color:#fff}
+  .filtros.uno button{flex:0 1 auto;padding-left:.9rem;padding-right:.9rem}
   .fila .etapa{color:var(--gris);font-size:.75rem;margin-top:.15rem;
     white-space:normal;overflow-wrap:anywhere}
   .filtros{display:flex;gap:.35rem;margin-top:.5rem}
@@ -150,6 +155,71 @@
   .ficha-tipo{color:var(--gris);font-size:.85rem;margin:.1rem 0 0}
   .acciones{display:flex;gap:.5rem;margin-top:1rem}
   .resumen{color:var(--gris);font-size:.85rem;margin:.9rem 0 .2rem}
+  /* ---------- Resumen ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+  @media (min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+  .kpi{background:var(--campo);border:1px solid var(--linea);border-radius:3px;padding:.8rem .9rem}
+  .kpi strong{display:block;font-size:2.2rem;font-weight:700;line-height:1.05;letter-spacing:-.02em}
+  .kpi span{display:block;color:var(--gris);font-size:.8rem;margin-top:.2rem}
+  .kpi.alerta{border-color:var(--alarma);border-width:2px}
+  .kpi.alerta strong{color:var(--alarma)}
+  .bloque{margin-top:1.75rem}
+  .bloque.principal{border-left:3px solid var(--alarma);padding-left:.8rem}
+  .bloque-cab{display:flex;align-items:baseline;gap:.6rem}
+  .bloque-cab h2{flex:1;font-size:1rem;font-weight:600;margin:0}
+  .bloque-cab h2 small{color:var(--gris);font-weight:400;font-size:.85rem;margin-left:.3rem}
+  .bloque .ayuda{margin:.2rem 0 .3rem}
+  .res-fila{display:flex;gap:.75rem;align-items:baseline;padding:.6rem 0;border-bottom:1px solid var(--linea)}
+  .res-fila .texto{flex:1;min-width:0}
+  .res-fila .cod{font-weight:600;font-size:.9rem}
+  .res-fila .desc{color:var(--gris);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .res-fila .meta{font-size:.78rem;color:var(--tinta);margin-top:.1rem}
+  .res-fila .pos{color:var(--gris);font-size:.75rem;min-width:2.2rem;text-align:right}
+  .res-fila .cant{font-size:1.2rem;font-weight:700;min-width:2.5rem;text-align:right}
+  .res-fila .cant.negativo{color:var(--alarma)}
+  .bloque-pie{display:flex;gap:.5rem;margin-top:.6rem}
+  .dia{display:grid;grid-template-columns:6.5rem 1fr 3rem;align-items:center;gap:.6rem;padding:.4rem 0;border-bottom:1px solid var(--linea);font-size:.9rem}
+  .dia .barra{height:.7rem;background:var(--accion);border-radius:2px;min-width:2px}
+  .dia .n{text-align:right;font-weight:600}
+  .dia.vacio{color:var(--alarma)}
+  .dia.vacio .barra{background:none;border:1px dashed var(--alarma);height:.6rem;width:100%}
+  .dia.vacio .n{font-weight:700}
+  /* Sábado y domingo sin registros: es lo esperable, no una alerta. */
+  .dia.finde{color:var(--gris)}
+  .dia.finde .barra{background:none;border:1px dashed var(--linea);height:.6rem;width:100%}
+
+  /* Stock: tocar una fila muestra sus productos terminados */
+  .fila[data-pieza]{cursor:pointer}
+  .fila[data-pieza]:focus-visible{outline:2px solid var(--accion);outline-offset:-2px}
+  .fila[aria-expanded="true"]{border-bottom-color:transparent}
+  .fila-pt{font-size:.85rem;padding:.1rem 0 .8rem;border-bottom:1px solid var(--linea)}
+  .fila-pt ul{margin:.25rem 0 0;padding-left:1.1rem}
+  .fila-pt li{margin:.15rem 0}
+  .fila-pt small{color:var(--gris)}
+
+  /* ---------- Producción ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+  .chip{display:inline-flex;align-items:center;gap:.4rem;background:var(--campo);border:1px solid var(--linea);
+    border-radius:999px;padding:.3rem .4rem .3rem .75rem;font-size:.85rem}
+  .chip button{border:0;background:none;font:inherit;font-size:1rem;line-height:1;cursor:pointer;color:var(--gris);padding:.1rem .3rem}
+  .chip button:focus-visible{outline:2px solid var(--accion)}
+  .pr-grupo{margin-top:1.5rem}
+  .pr-grupo h2{font-size:1rem;font-weight:600;margin:0 0 .2rem}
+  .pr-grupo h2 small{color:var(--gris);font-weight:400;font-size:.85rem;margin-left:.3rem}
+  .pr-grupo h2 .falta{color:var(--alarma);font-weight:600}
+  .pr-pieza{display:flex;gap:.75rem;align-items:baseline;padding:.65rem 0;border-bottom:1px solid var(--linea)}
+  .pr-pieza .texto{flex:1;min-width:0}
+  .pr-pieza .cod{font-weight:600;font-size:.9rem}
+  .pr-pieza .desc{color:var(--gris);font-size:.8rem}
+  .pr-pieza .etapa{color:var(--gris);font-size:.75rem;overflow-wrap:anywhere}
+  .pr-pieza .usos{font-size:.8rem;margin-top:.15rem}
+  .pr-pieza .pos{color:var(--gris);font-size:.75rem;min-width:2.2rem;text-align:right}
+  .pr-pieza .cant{font-size:1.25rem;font-weight:700;min-width:2.5rem;text-align:right}
+  /* Lo que frena la producción: stock cero o negativo */
+  .pr-pieza.falta{background:#F6E7E6;border-left:3px solid var(--alarma);padding-left:.6rem;padding-right:.5rem}
+  .pr-pieza.falta .cant{color:var(--alarma)}
+  .pr-pieza .aviso-falta{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--alarma);
+    border-radius:2px;padding:0 .35rem;margin-left:.4rem;vertical-align:1px}
   .resumen strong{color:var(--tinta);font-weight:600}
 
   /* ====== PLANTA: una mano, guantes, poca luz ======
@@ -330,6 +400,8 @@
   </div>
 
   <nav id="pestanas">
+    <button id="t-res"    aria-selected="false">Resumen</button>
+    <button id="t-prodn"  aria-selected="false">Producción</button>
     <button id="t-planta" aria-selected="false">Planta</button>
     <button id="t-stock" aria-selected="true">Stock</button>
     <button id="t-mov"   aria-selected="false">Movimiento</button>
@@ -340,6 +412,74 @@
     <button id="t-pend"  aria-selected="false">Pendientes<span class="contador" id="pend-n" hidden></span></button>
     <button id="t-usr"   aria-selected="false">Usuarios</button>
   </nav>
+
+  <!-- ====== RESUMEN (admin y gerencia) ====== -->
+  <section id="p-res" hidden>
+    <div class="kpis">
+      <div class="kpi"><strong id="k-activos">—</strong><span>Productos activos</span></div>
+      <div class="kpi"><strong id="k-cero">—</strong><span>Con stock cero</span></div>
+      <div class="kpi" id="k-neg-caja"><strong id="k-neg">—</strong><span>Con stock negativo</span></div>
+      <div class="kpi"><strong id="k-movs">—</strong><span>Movimientos registrados en 7 días</span></div>
+    </div>
+    <div id="res-aviso"></div>
+
+    <div class="bloque principal" id="b-neg">
+      <div class="bloque-cab">
+        <h2>Stock negativo <small id="b-neg-n"></small></h2>
+        <button type="button" class="boton2" data-exportar="neg" hidden>Exportar</button>
+      </div>
+      <p class="ayuda">Cada uno es un error de carga: salió más de lo que entró. Revisá sus movimientos y corregí con un ajuste.</p>
+      <div class="b-lista" id="b-neg-lista"><p class="comp-vacia">Cargando…</p></div>
+      <div class="bloque-pie">
+        <button type="button" class="boton2" data-ver="neg" hidden></button>
+      </div>
+    </div>
+    <div class="bloque" id="b-cero">
+      <div class="bloque-cab">
+        <h2>Stock en cero <small id="b-cero-n"></small></h2>
+        <button type="button" class="boton2" data-exportar="cero" hidden>Exportar</button>
+      </div>
+      <p class="ayuda">Productos activos sin unidades.</p>
+      <div class="b-lista" id="b-cero-lista"><p class="comp-vacia">Cargando…</p></div>
+      <div class="bloque-pie">
+        <button type="button" class="boton2" data-ver="cero" hidden></button>
+      </div>
+    </div>
+    <div class="bloque" id="b-act">
+      <div class="bloque-cab">
+        <h2>Actividad de los últimos 7 días <small id="b-act-n"></small></h2>
+        <button type="button" class="boton2" data-exportar="act" hidden>Exportar</button>
+      </div>
+      <p class="ayuda">Movimientos registrados (cargados) por día. En rojo, los días hábiles sin ningún registro.</p>
+      <div id="b-act-lista"><p class="comp-vacia">Cargando…</p></div>
+    </div>
+    <div class="bloque" id="b-quieto">
+      <div class="bloque-cab">
+        <h2>Sin movimiento hace más de 90 días <small id="b-quieto-n"></small></h2>
+        <button type="button" class="boton2" data-exportar="quieto" hidden>Exportar</button>
+      </div>
+      <p class="ayuda">Productos activos con stock cuyo último movimiento es anterior a esa fecha. Primero los más antiguos.</p>
+      <div class="b-lista" id="b-quieto-lista"><p class="comp-vacia">Cargando…</p></div>
+      <div class="bloque-pie">
+        <button type="button" class="boton2" data-ver="quieto" hidden></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PRODUCCIÓN (admin y gerencia) ====== -->
+  <section id="p-prodn" hidden>
+    <label for="pr-pt">Productos terminados a producir</label>
+    <input id="pr-pt" autocomplete="off" placeholder="Buscá por código o descripción">
+    <div class="sugerencias" id="pr-pt-sug" hidden></div>
+    <p class="ayuda">Podés elegir varios: las piezas que se repiten aparecen una sola vez.</p>
+    <div class="chips" id="pr-elegidos"></div>
+    <div class="barra-stock">
+      <p id="pr-resumen" class="resumen" aria-live="polite"></p>
+      <button type="button" class="boton2" id="pr-exportar" hidden>Exportar</button>
+    </div>
+    <div id="pr-aviso"></div>
+    <div id="pr-lista"><p class="vacio">Elegí uno o más productos terminados para ver sus piezas.</p></div>
+  </section>
 
   <!-- ====== STOCK ====== -->
   <section id="p-stock">
@@ -356,6 +496,9 @@
       <button type="button" data-origen="fabricado" aria-pressed="false">Fabricado</button>
       <button type="button" data-origen="comprado"  aria-pressed="false">Comprado</button>
       <button type="button" data-origen="importado" aria-pressed="false">Importado</button>
+    </div>
+    <div class="filtros uno">
+      <button type="button" id="filtro-sinpt" aria-pressed="false">Solo piezas sin productos terminados</button>
     </div>
     <div class="barra-stock">
       <p id="resumen" class="resumen" aria-live="polite"></p>
@@ -675,12 +818,12 @@ let filas = [];
 
 // ---------- pestañas según rol ----------
 // Esto solo arma la pantalla: lo que cada rol puede hacer lo bloquea la base con RLS.
-const tabs = [['t-planta','p-planta'],['t-stock','p-stock'],['t-mov','p-mov'],['t-libro','p-libro'],['t-prod','p-prod'],['t-edit','p-edit'],['t-etq','p-etq'],['t-pend','p-pend'],['t-usr','p-usr']];
+const tabs = [['t-res','p-res'],['t-prodn','p-prodn'],['t-planta','p-planta'],['t-stock','p-stock'],['t-mov','p-mov'],['t-libro','p-libro'],['t-prod','p-prod'],['t-edit','p-edit'],['t-etq','p-etq'],['t-pend','p-pend'],['t-usr','p-usr']];
 // La primera de cada lista es la que se abre al entrar.
 const PERMISOS = {
   planta:   ['t-planta', 't-stock'],
-  admin:    ['t-stock', 't-planta', 't-mov', 't-libro', 't-prod', 't-edit', 't-etq', 't-pend', 't-usr'],
-  gerencia: ['t-stock', 't-libro'],
+  admin:    ['t-res', 't-prodn', 't-stock', 't-planta', 't-mov', 't-libro', 't-prod', 't-edit', 't-etq', 't-pend', 't-usr'],
+  gerencia: ['t-res', 't-prodn', 't-stock', 't-libro'],
 };
 const NOMBRE_ROL = { planta: 'Planta', admin: 'Administración', gerencia: 'Gerencia' };
 let permitidas = [];
@@ -698,6 +841,7 @@ function abrir(bot){
   if (bot === 't-pend') cargarPendientes();
   if (bot === 't-usr') cargarUsuarios();
   if (bot === 't-libro') lbAbrir();
+  if (bot === 't-res') resAbrir();
   // La hoja de etiquetas solo existe (en pantalla y al imprimir) con su pestaña abierta.
   document.body.classList.toggle('modo-etiquetas', bot === 't-etq');
   if (bot === 't-etq') etAbrir(); else $('hoja-caja').hidden = true;
@@ -730,6 +874,7 @@ const PAGINA = 1000;
 const TIPO_INICIAL = 'COR';
 let filtroTipo = TIPO_INICIAL;
 let filtroOrigen = '';        // '' = todos
+let filtroSinPT = false;      // solo piezas sin productos terminados asociados
 let stockIncompleto = null;   // null = completo; si no, {cargados, total, error}
 let turnoStock = 0;
 let esperaStock;
@@ -737,15 +882,17 @@ let esperaStock;
 const textoBuscado = () => limpiarBusqueda($('buscar').value);
 
 // Misma consulta para Stock y Etiquetas: texto, tipo y origen combinados.
-function consultaStockCon({ texto, tipo, origen }, conteo){
+function consultaStockCon({ texto, tipo, origen, sinPT }, conteo){
   let q = db.from('stock_detalle').select('*', conteo ? { count: 'exact' } : undefined);
   if (texto) q = q.or(`codigo.ilike.*${texto}*,descripcion.ilike.*${texto}*`);
   if (tipo) q = q.eq('tipo', tipo);
   if (origen) q = q.eq('origen', origen);
+  // terminados lo calcula la vista en la misma consulta (sql/stock_detalle.sql).
+  if (sinPT) q = q.eq('terminados', 0);
   return q.order('codigo');
 }
 const consultaStock = conteo =>
-  consultaStockCon({ texto: textoBuscado(), tipo: filtroTipo, origen: filtroOrigen }, conteo);
+  consultaStockCon({ texto: textoBuscado(), tipo: filtroTipo, origen: filtroOrigen, sinPT: filtroSinPT }, conteo);
 
 // Grupo de botones de filtro: marca el elegido y avisa el valor.
 function grupoFiltro(id, atributo, alCambiar){
@@ -801,6 +948,7 @@ function textoIncompleto({ cargados, total, error }, filtro){
 
 async function cargarStock(){
   const n = ++turnoStock;
+  ptDePieza.clear();
   // Sin filtros es el catálogo completo: traerCompleto lo pide por páginas
   // hasta llegar al total que informa la base (Supabase corta en 1000).
   $('lista').innerHTML = '<p class="vacio">Buscando…</p>';
@@ -817,11 +965,21 @@ async function cargarStock(){
   pintar();
 }
 
+// Cuántos productos terminados usan la pieza. 0 se destaca: falta cargar la relación.
+function etiquetaPT(n){
+  if (n === null || n === undefined) return '';
+  const c = Number(n);
+  return c === 0
+    ? '<span class="pt-n cero" title="Todavía no se cargó en qué productos terminados se usa">Sin PT</span>'
+    : `<span class="pt-n" title="Se usa en ${c} ${c === 1 ? 'producto terminado' : 'productos terminados'}">${c} PT</span>`;
+}
+
 // Describe qué se está contando: siempre lo filtrado.
 function describirFiltro(){
   const partes = [];
   if (filtroTipo) partes.push(`tipo ${filtroTipo}`);
   if (filtroOrigen) partes.push(`origen ${filtroOrigen}`);
+  if (filtroSinPT) partes.push('sin productos terminados');
   const t = $('buscar').value.trim();
   if (t) partes.push(`«${esc(t)}»`);
   return partes.join(' y ');
@@ -847,9 +1005,10 @@ function pintar(){
   $('lista').innerHTML = filas.length === 0
     ? '<p class="vacio">Sin resultados.</p>'
     : filas.map(f => `
-        <div class="fila">
+        <div class="fila" data-pieza="${esc(f.codigo)}" data-pt="${f.terminados ?? ''}" role="button" tabindex="0" aria-expanded="false"
+             title="Tocá para ver en qué productos terminados se usa">
           <div class="texto">
-            <div class="codigo">${esc(f.codigo)}${f.tipo ? `<span class="tipo">${esc(f.tipo)}</span>` : ''}<button type="button" class="copiar" data-copiar="${esc(f.codigo)}" aria-label="Copiar el código ${esc(f.codigo)}">Copiar</button></div>
+            <div class="codigo">${esc(f.codigo)}${f.tipo ? `<span class="tipo">${esc(f.tipo)}</span>` : ''}${etiquetaPT(f.terminados)}<button type="button" class="copiar" data-copiar="${esc(f.codigo)}" aria-label="Copiar el código ${esc(f.codigo)}">Copiar</button></div>
             <div class="desc">${esc(f.descripcion)}</div>
             ${f.etapa && f.etapa.trim() ? `<div class="etapa">Etapa: ${esc(f.etapa)}</div>` : ''}
           </div>
@@ -908,14 +1067,21 @@ const COLUMNAS_STOCK = [
   ['Código', 'codigo'], ['Descripción', 'descripcion'], ['Tipo', 'tipo'],
   ['Origen', 'origen'], ['Posición', 'posicion'], ['Etapa', 'etapa'],
   ['Stock', 'stock', 'numero'], ['Último movimiento', 'ultimo_movimiento', 'fecha'],
+  ['Productos terminados', 'terminados', 'numero'],
 ];
 $('exportar').onclick = () => {
   if (stockIncompleto || filas.length === 0) return;
-  descargarCSV(['stock', filtroTipo, filtroOrigen, $('buscar').value.trim()], COLUMNAS_STOCK, filas);
+  descargarCSV(['stock', filtroTipo, filtroOrigen, filtroSinPT ? 'sin-PT' : '', $('buscar').value.trim()], COLUMNAS_STOCK, filas);
 };
 
 grupoFiltro('filtro-tipo', 'tipo', v => { filtroTipo = v; clearTimeout(esperaStock); cargarStock(); });
 grupoFiltro('filtro-origen', 'origen', v => { filtroOrigen = v; clearTimeout(esperaStock); cargarStock(); });
+$('filtro-sinpt').onclick = () => {
+  filtroSinPT = !filtroSinPT;
+  $('filtro-sinpt').setAttribute('aria-pressed', String(filtroSinPT));
+  clearTimeout(esperaStock);
+  cargarStock();
+};
 
 // ---------- copiar código ----------
 async function copiarTexto(texto){
@@ -934,12 +1100,63 @@ async function copiarTexto(texto){
 }
 $('lista').addEventListener('click', async e => {
   const b = e.target.closest('[data-copiar]');
-  if (!b) return;
+  if (!b) { const fila = e.target.closest('[data-pieza]'); if (fila) verTerminados(fila); return; }
   const ok = await copiarTexto(b.dataset.copiar);
   b.textContent = ok ? 'Copiado ✓' : 'No se pudo';
   b.classList.toggle('ok', ok);
   clearTimeout(b._t);
   b._t = setTimeout(() => { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1500);
+});
+
+// ---------- Stock: productos terminados de una pieza ----------
+// Se abre debajo de la fila al tocarla. Lo arma la base
+// (terminados_de_pieza, sql/produccion.sql), para cualquier rol.
+const ptDePieza = new Map();   // código → filas, para no volver a pedirlo
+async function verTerminados(fila){
+  const codigo = fila.dataset.pieza;
+  const abierto = fila.getAttribute('aria-expanded') === 'true';
+  fila.nextElementSibling?.classList.contains('fila-pt') && fila.nextElementSibling.remove();
+  fila.setAttribute('aria-expanded', String(!abierto));
+  if (abierto) return;
+  const caja = document.createElement('div');
+  caja.className = 'fila-pt';
+  caja.textContent = 'Buscando…';
+  fila.after(caja);
+  // Si la cuenta del listado es 0 no hace falta preguntar: falta cargar la relación.
+  if (fila.dataset.pt === '0') {
+    const puedeEditar = permitidas.includes('t-edit');
+    caja.innerHTML = '<strong style="color:var(--alarma)">Todavía no tiene productos terminados asociados.</strong>' +
+      (puedeEditar
+        ? `<br><button type="button" class="boton2" data-editar="${esc(codigo)}" style="margin-top:.5rem">Cargarlos en Editar producto</button>`
+        : '<br><small>Avisale a administración para que los cargue.</small>');
+    return;
+  }
+  let datos = ptDePieza.get(codigo);
+  if (!datos) {
+    const { data, error } = await db.rpc('terminados_de_pieza', { p_codigo: codigo });
+    if (error) { caja.textContent = 'No se pudo consultar: ' + error.message; return; }
+    datos = data;
+    ptDePieza.set(codigo, datos);
+  }
+  caja.innerHTML = datos.length
+    ? `Se usa en ${datos.length === 1 ? 'un producto terminado' : `${datos.length} productos terminados`}:<ul>` +
+      datos.map(t => `<li><strong>${esc(t.producto_terminado)}</strong> ${esc(t.descripcion ?? '')}</li>`).join('') + '</ul>'
+    : '<small>No está asociada a ningún producto terminado.</small>';
+}
+// Acceso directo a la ficha del producto, para cargar su composición.
+async function irAEditar(codigo){
+  $('e-buscar').value = codigo;
+  abrir('t-edit');
+  await abrirFicha(codigo);
+  $('e-comp-pt')?.focus();
+}
+$('lista').addEventListener('click', e => {
+  const b = e.target.closest('[data-editar]');
+  if (b) { e.stopPropagation(); irAEditar(b.dataset.editar); }
+}, true);
+
+$('lista').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-pieza]')) { e.preventDefault(); verTerminados(e.target); }
 });
 
 // ---------- ETIQUETAS (admin) ----------
@@ -2541,12 +2758,295 @@ $('u-lista').onclick = async e => {
 };
 
 // ---------- sesión ----------
+// ============================================================
+//  RESUMEN (admin y gerencia)
+// ============================================================
+// Todo lo cuenta la base (ver sql/resumen.sql): los cuatro números con
+// resumen_indicadores(), la actividad con resumen_actividad(), y cada
+// lista con la vista resumen_productos. Cada bloque pide sus primeros 10
+// con el total; "Ver todos" y Exportar traen el resto por páginas.
+const RES_PRIMEROS = 10;
+const RES_DIAS_QUIETO = 90;
+let resTurno = 0;
+const resEstado = {};   // clave → { total, todas, abierto }
+
+// Fecha local de hace n días, AAAA-MM-DD.
+const haceDias = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-CA'); };
+const diasDesde = f => Math.floor((Date.parse(hoy()) - Date.parse(String(f).slice(0, 10))) / 86400000);
+
+const BLOQUES_RES = {
+  neg: {
+    nombre: 'stock negativo',
+    consulta: c => db.from('resumen_productos')
+      .select('codigo, descripcion, posicion, stock, activo', c ? { count: 'exact' } : undefined)
+      .lt('stock', 0).order('stock').order('codigo'),
+    columnas: [['Código', 'codigo'], ['Descripción', 'descripcion'], ['Posición', 'posicion'],
+               ['Stock', 'stock', 'numero'], ['Activo', 'activo', 'sino']],
+  },
+  cero: {
+    nombre: 'stock en cero',
+    consulta: c => db.from('resumen_productos')
+      .select('codigo, descripcion, posicion, stock', c ? { count: 'exact' } : undefined)
+      .eq('activo', true).eq('stock', 0).order('codigo'),
+    columnas: [['Código', 'codigo'], ['Descripción', 'descripcion'], ['Posición', 'posicion'], ['Stock', 'stock', 'numero']],
+  },
+  quieto: {
+    nombre: `sin movimiento hace más de ${RES_DIAS_QUIETO} días`,
+    consulta: c => db.from('resumen_productos')
+      .select('codigo, descripcion, posicion, stock, ultimo_movimiento', c ? { count: 'exact' } : undefined)
+      .eq('activo', true).gt('stock', 0).lt('ultimo_movimiento', haceDias(RES_DIAS_QUIETO))
+      .order('ultimo_movimiento').order('codigo'),
+    columnas: [['Código', 'codigo'], ['Descripción', 'descripcion'], ['Posición', 'posicion'],
+               ['Stock', 'stock', 'numero'], ['Último movimiento', 'ultimo_movimiento', 'fecha']],
+  },
+};
+
+function resFila(f, clave){
+  // La fecha va en su propio renglón: es el dato que importa y no se corta.
+  const extra = clave === 'quieto'
+    ? `<div class="meta">Último movimiento ${fechaCorta(f.ultimo_movimiento)} · hace ${diasDesde(f.ultimo_movimiento).toLocaleString('es-AR')} días</div>` : '';
+  return `<div class="res-fila">
+    <div class="texto">
+      <div class="cod">${esc(f.codigo)}${f.activo === false ? '<span class="etiqueta">inactivo</span>' : ''}</div>
+      <div class="desc">${esc(f.descripcion ?? '')}</div>${extra}
+    </div>
+    <div class="pos">${esc(f.posicion ?? '—')}</div>
+    <div class="cant${Number(f.stock) < 0 ? ' negativo' : ''}">${Number(f.stock).toLocaleString('es-AR')}</div>
+  </div>`;
+}
+
+async function resAbrir(){
+  const n = ++resTurno;
+  $('res-aviso').innerHTML = '';
+  ['k-activos', 'k-cero', 'k-neg', 'k-movs'].forEach(id => $(id).textContent = '…');
+  const kpis = db.rpc('resumen_indicadores').then(({ data, error }) => {
+    if (n !== resTurno) return;
+    if (error) { avisar('res-aviso', 'No se pudieron calcular los números:\n' + error.message, false); return; }
+    const k = data?.[0] ?? {};
+    const fmt = v => Number(v ?? 0).toLocaleString('es-AR');
+    $('k-activos').textContent = fmt(k.activos);
+    $('k-cero').textContent = fmt(k.en_cero);
+    $('k-neg').textContent = fmt(k.negativos);
+    $('k-movs').textContent = fmt(k.movimientos_7d);
+    $('k-neg-caja').classList.toggle('alerta', Number(k.negativos) > 0);
+  });
+  await Promise.all([kpis, resActividad(n), ...Object.keys(BLOQUES_RES).map(c => resBloque(c, n))]);
+}
+
+// Primeros 10 de un bloque, con el total que cuenta la base.
+async function resBloque(clave, n){
+  const b = BLOQUES_RES[clave];
+  const lista = $(`b-${clave}-lista`), ver = document.querySelector(`[data-ver="${clave}"]`);
+  const exp = document.querySelector(`[data-exportar="${clave}"]`);
+  ver.hidden = exp.hidden = true;
+  lista.innerHTML = '<p class="comp-vacia">Cargando…</p>';
+  const { data, error, count } = await b.consulta(true).range(0, RES_PRIMEROS - 1);
+  if (n !== resTurno) return;
+  if (error) { lista.innerHTML = `<p class="comp-vacia">${esc(error.message)}</p>`; return; }
+  resEstado[clave] = { total: count, primeros: data, abierto: false };
+  $(`b-${clave}-n`).textContent = count !== null ? `(${count.toLocaleString('es-AR')})` : '';
+  resPintar(clave);
+}
+
+function resPintar(clave){
+  const e = resEstado[clave];
+  const filasVer = e.abierto ? e.todas : e.primeros;
+  $(`b-${clave}-lista`).innerHTML = filasVer.length
+    ? filasVer.map(f => resFila(f, clave)).join('')
+    : '<p class="comp-vacia">Ninguno.</p>';
+  const ver = document.querySelector(`[data-ver="${clave}"]`);
+  const hayMas = (e.total ?? 0) > RES_PRIMEROS;
+  ver.hidden = !hayMas;
+  ver.textContent = e.abierto ? `Ver solo los primeros ${RES_PRIMEROS}` : `Ver los ${e.total.toLocaleString('es-AR')}`;
+  document.querySelector(`[data-exportar="${clave}"]`).hidden = !e.total;
+}
+
+// Trae todas las filas de un bloque por páginas (Supabase corta en 1000).
+async function resTodas(clave){
+  const res = await traerCompleto(BLOQUES_RES[clave].consulta);
+  const inc = res.filas ? resultadoIncompleto(res) : { cargados: 0, total: null, error: res.error };
+  return { filas: res.filas ?? [], inc };
+}
+
+$('p-res').addEventListener('click', async e => {
+  const ver = e.target.closest('[data-ver]');
+  const exp = e.target.closest('[data-exportar]');
+  if (ver) {
+    const clave = ver.dataset.ver, est = resEstado[clave];
+    if (est.abierto) { est.abierto = false; resPintar(clave); return; }
+    ver.disabled = true; ver.textContent = 'Cargando…';
+    const { filas, inc } = await resTodas(clave);
+    ver.disabled = false;
+    if (inc) { $(`b-${clave}-lista`).insertAdjacentHTML('afterbegin', textoIncompleto(inc, BLOQUES_RES[clave].nombre)); resPintar(clave); return; }
+    est.todas = filas; est.abierto = true;
+    resPintar(clave);
+  }
+  if (exp) {
+    const clave = exp.dataset.exportar;
+    if (clave === 'act') {
+      descargarCSV(['actividad-7-dias'], [['Día', 'dia', 'fecha'], ['Registros', 'registros', 'numero']], resActividadFilas);
+      return;
+    }
+    exp.disabled = true;
+    const { filas, inc } = await resTodas(clave);
+    exp.disabled = false;
+    if (inc) { $('res-aviso').innerHTML = textoIncompleto(inc, BLOQUES_RES[clave].nombre); return; }
+    descargarCSV(['resumen', BLOQUES_RES[clave].nombre], BLOQUES_RES[clave].columnas, filas);
+  }
+});
+
+// Actividad: la base devuelve los 7 días, también los que quedaron en 0.
+let resActividadFilas = [];
+async function resActividad(n){
+  const { data, error } = await db.rpc('resumen_actividad', { p_dias: 7 });
+  if (n !== resTurno) return;
+  const exp = document.querySelector('[data-exportar="act"]');
+  if (error) { $('b-act-lista').innerHTML = `<p class="comp-vacia">${esc(error.message)}</p>`; exp.hidden = true; return; }
+  resActividadFilas = data;
+  const max = Math.max(1, ...data.map(d => Number(d.registros)));
+  // Sábado y domingo sin registros es lo normal: no cuentan como alerta.
+  const esFinde = f => [0, 6].includes(new Date(f + 'T12:00:00').getDay());
+  const vacios = data.filter(d => Number(d.registros) === 0 && !esFinde(d.dia)).length;
+  $('b-act-n').textContent = vacios ? `(${vacios} ${vacios === 1 ? 'día hábil' : 'días hábiles'} sin registros)` : '';
+  const nombreDia = f => new Date(f + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+  $('b-act-lista').innerHTML = data.map(d => {
+    const c = Number(d.registros);
+    const clase = c > 0 ? '' : esFinde(d.dia) ? ' finde' : ' vacio';
+    return `<div class="dia${clase}">
+      <span>${esc(nombreDia(d.dia))}</span>
+      <span>${c === 0 ? '<div class="barra" title="Sin registros"></div>' : `<div class="barra" style="width:${Math.max(2, Math.round(100 * c / max))}%"></div>`}</span>
+      <span class="n">${c === 0 ? '0' : c.toLocaleString('es-AR')}</span>
+    </div>`;
+  }).join('');
+  exp.hidden = false;
+}
+
+// ============================================================
+//  PRODUCCIÓN (admin y gerencia)
+// ============================================================
+// Se eligen uno o más productos terminados; la base devuelve sus piezas
+// (piezas_de_terminados, sql/produccion.sql): una fila por pieza aunque
+// se repita, con "usos" = en cuáles se usa y cuántas lleva cada uno.
+// Se trae por páginas, como todo lo que puede pasar de 1000 filas.
+const NOMBRE_TIPO = { COR: 'Cortes', SE: 'Semielaborados', ACC: 'Accesorios', MP: 'Materias primas' };
+const prElegidos = new Map();   // código → { codigo, descripcion }
+let prPiezas = [], prIncompleto = null, prTurno = 0;
+
+crearBuscadorPT('pr-pt', t => {
+  prElegidos.set(t.codigo, t);
+  $('pr-pt').value = '';
+  prCargar();
+});
+$('pr-elegidos').addEventListener('click', e => {
+  const b = e.target.closest('[data-quitar-pt]');
+  if (!b) return;
+  prElegidos.delete(b.dataset.quitarPt);
+  prCargar();
+});
+
+function prPintarElegidos(){
+  $('pr-elegidos').innerHTML = [...prElegidos.values()].map(t => `
+    <span class="chip"><strong>${esc(t.codigo)}</strong> ${esc(t.descripcion ?? '')}
+      <button type="button" data-quitar-pt="${esc(t.codigo)}" aria-label="Quitar ${esc(t.codigo)}">✕</button></span>`).join('');
+}
+
+const prFalta = p => Number(p.stock) <= 0;
+
+async function prCargar(){
+  const n = ++prTurno;
+  prPintarElegidos();
+  $('pr-aviso').innerHTML = '';
+  $('pr-exportar').hidden = true;
+  prPiezas = []; prIncompleto = null;
+  const codigos = [...prElegidos.keys()];
+  if (!codigos.length) {
+    $('pr-resumen').innerHTML = '';
+    $('pr-lista').innerHTML = '<p class="vacio">Elegí uno o más productos terminados para ver sus piezas.</p>';
+    return;
+  }
+  $('pr-lista').innerHTML = '<p class="vacio">Buscando piezas…</p>';
+  const res = await traerCompleto(c =>
+    db.rpc('piezas_de_terminados', { p_terminados: codigos }, c ? { count: 'exact' } : undefined));
+  if (n !== prTurno) return;
+  if (res.error && !res.filas) { $('pr-lista').innerHTML = ''; avisar('pr-aviso', 'No se pudieron traer las piezas:\n' + res.error.message, false); return; }
+  prPiezas = res.filas;
+  prIncompleto = resultadoIncompleto(res);
+  prPintar();
+}
+
+function prUsos(p){
+  // Con un solo producto elegido alcanza con la cantidad; con varios, en cuáles.
+  const usos = p.usos ?? [];
+  if (prElegidos.size === 1) return `Lleva ${esc(usos[0]?.cantidad ?? '—')} por unidad`;
+  return 'Se usa en: ' + usos.map(u => `<strong>${esc(u.producto_terminado)}</strong> ×${esc(u.cantidad)}`).join(' · ');
+}
+
+function prPintar(){
+  const fmt = v => v.toLocaleString('es-AR');
+  const faltan = prPiezas.filter(prFalta).length;
+  const nPT = prElegidos.size;
+  $('pr-resumen').innerHTML = prIncompleto
+    ? textoIncompleto(prIncompleto, 'los productos elegidos')
+    : `${nPT} ${nPT === 1 ? 'producto terminado' : 'productos terminados'} · <strong>${fmt(prPiezas.length)}</strong> ${prPiezas.length === 1 ? 'pieza' : 'piezas'}` +
+      (faltan ? ` · <strong style="color:var(--alarma)">${fmt(faltan)} sin stock</strong>` : ' · todas con stock');
+  $('pr-exportar').hidden = !!prIncompleto || prPiezas.length === 0;
+
+  if (!prPiezas.length) { $('pr-lista').innerHTML = '<p class="vacio">Los productos elegidos no tienen piezas asociadas en la composición.</p>'; return; }
+
+  // Agrupado por tipo, en el orden COR, SE, ACC, MP. Dentro de cada grupo,
+  // primero lo que falta (frena la producción), después por código.
+  const orden = ['COR', 'SE', 'ACC', 'MP'];
+  const tipos = [...new Set(prPiezas.map(p => p.tipo ?? ''))]
+    .sort((a, b) => (orden.indexOf(a) + 1 || 99) - (orden.indexOf(b) + 1 || 99));
+  $('pr-lista').innerHTML = tipos.map(tipo => {
+    const piezas = prPiezas.filter(p => (p.tipo ?? '') === tipo)
+      .sort((a, b) => (prFalta(b) - prFalta(a)) || a.codigo.localeCompare(b.codigo));
+    const f = piezas.filter(prFalta).length;
+    return `<section class="pr-grupo">
+      <h2>${esc(tipo || 'Sin tipo')} · ${esc(NOMBRE_TIPO[tipo] ?? '')}<small>(${piezas.length})</small>
+        ${f ? `<small class="falta">${f} sin stock</small>` : ''}</h2>
+      ${piezas.map(p => `
+        <div class="pr-pieza${prFalta(p) ? ' falta' : ''}">
+          <div class="texto">
+            <div class="cod">${esc(p.codigo)}${prFalta(p) ? `<span class="aviso-falta">${Number(p.stock) < 0 ? 'NEGATIVO' : 'SIN STOCK'}</span>` : ''}${p.activo === false ? '<span class="etiqueta">inactivo</span>' : ''}</div>
+            <div class="desc">${esc(p.descripcion ?? '')}</div>
+            ${p.etapa && p.etapa.trim() ? `<div class="etapa">Etapa: ${esc(p.etapa)}</div>` : ''}
+            <div class="usos">${prUsos(p)}</div>
+          </div>
+          <div class="pos">${esc(p.posicion ?? '—')}</div>
+          <div class="cant">${Number(p.stock).toLocaleString('es-AR')}</div>
+        </div>`).join('')}
+    </section>`;
+  }).join('');
+}
+
+$('pr-exportar').onclick = () => {
+  if (prIncompleto || !prPiezas.length) return;
+  const filasCSV = prPiezas.map(p => ({
+    ...p,
+    usos_txt: (p.usos ?? []).map(u => `${u.producto_terminado} x${u.cantidad}`).join(', '),
+    falta: prFalta(p),
+  }));
+  descargarCSV(['produccion', ...prElegidos.keys()].slice(0, 6),
+    [['Tipo', 'tipo'], ['Código', 'codigo'], ['Descripción', 'descripcion'], ['Etapa', 'etapa'],
+     ['Posición', 'posicion'], ['Stock', 'stock', 'numero'], ['Sin stock', 'falta', 'sino'],
+     ['Se usa en', 'usos_txt']], filasCSV);
+};
+
 function mostrarLogin(){
   $('app').hidden = true;
+  prTurno++; prElegidos.clear(); prPiezas = []; ptDePieza.clear();
+  $('pr-elegidos').innerHTML = ''; $('pr-resumen').innerHTML = ''; $('pr-aviso').innerHTML = '';
+  $('pr-lista').innerHTML = '<p class="vacio">Elegí uno o más productos terminados para ver sus piezas.</p>';
+  $('pr-exportar').hidden = true;
+  resTurno++;
+  Object.keys(resEstado).forEach(k => delete resEstado[k]);
+  resActividadFilas = [];
   $('p-login').hidden = false;
   permitidas = [];
   filas = [];
-  filtroTipo = TIPO_INICIAL; filtroOrigen = '';
+  filtroTipo = TIPO_INICIAL; filtroOrigen = ''; filtroSinPT = false;
+  $('filtro-sinpt').setAttribute('aria-pressed', 'false');
   $('buscar').value = '';
   $('filtro-tipo').querySelectorAll('[data-tipo]')
     .forEach(x => x.setAttribute('aria-pressed', x.dataset.tipo === TIPO_INICIAL));
