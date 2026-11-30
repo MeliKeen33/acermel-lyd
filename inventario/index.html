@@ -179,6 +179,42 @@
   .dia.vacio{color:var(--alarma)}
   .dia.vacio .barra{background:none;border:1px dashed var(--alarma);height:.6rem;width:100%}
   .dia.vacio .n{font-weight:700}
+  /* Sábado y domingo sin registros: es lo esperable, no una alerta. */
+  .dia.finde{color:var(--gris)}
+  .dia.finde .barra{background:none;border:1px dashed var(--linea);height:.6rem;width:100%}
+
+  /* Stock: tocar una fila muestra sus productos terminados */
+  .fila[data-pieza]{cursor:pointer}
+  .fila[data-pieza]:focus-visible{outline:2px solid var(--accion);outline-offset:-2px}
+  .fila[aria-expanded="true"]{border-bottom-color:transparent}
+  .fila-pt{font-size:.85rem;padding:.1rem 0 .8rem;border-bottom:1px solid var(--linea)}
+  .fila-pt ul{margin:.25rem 0 0;padding-left:1.1rem}
+  .fila-pt li{margin:.15rem 0}
+  .fila-pt small{color:var(--gris)}
+
+  /* ---------- Producción ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+  .chip{display:inline-flex;align-items:center;gap:.4rem;background:var(--campo);border:1px solid var(--linea);
+    border-radius:999px;padding:.3rem .4rem .3rem .75rem;font-size:.85rem}
+  .chip button{border:0;background:none;font:inherit;font-size:1rem;line-height:1;cursor:pointer;color:var(--gris);padding:.1rem .3rem}
+  .chip button:focus-visible{outline:2px solid var(--accion)}
+  .pr-grupo{margin-top:1.5rem}
+  .pr-grupo h2{font-size:1rem;font-weight:600;margin:0 0 .2rem}
+  .pr-grupo h2 small{color:var(--gris);font-weight:400;font-size:.85rem;margin-left:.3rem}
+  .pr-grupo h2 .falta{color:var(--alarma);font-weight:600}
+  .pr-pieza{display:flex;gap:.75rem;align-items:baseline;padding:.65rem 0;border-bottom:1px solid var(--linea)}
+  .pr-pieza .texto{flex:1;min-width:0}
+  .pr-pieza .cod{font-weight:600;font-size:.9rem}
+  .pr-pieza .desc{color:var(--gris);font-size:.8rem}
+  .pr-pieza .etapa{color:var(--gris);font-size:.75rem;overflow-wrap:anywhere}
+  .pr-pieza .usos{font-size:.8rem;margin-top:.15rem}
+  .pr-pieza .pos{color:var(--gris);font-size:.75rem;min-width:2.2rem;text-align:right}
+  .pr-pieza .cant{font-size:1.25rem;font-weight:700;min-width:2.5rem;text-align:right}
+  /* Lo que frena la producción: stock cero o negativo */
+  .pr-pieza.falta{background:#F6E7E6;border-left:3px solid var(--alarma);padding-left:.6rem;padding-right:.5rem}
+  .pr-pieza.falta .cant{color:var(--alarma)}
+  .pr-pieza .aviso-falta{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--alarma);
+    border-radius:2px;padding:0 .35rem;margin-left:.4rem;vertical-align:1px}
   .resumen strong{color:var(--tinta);font-weight:600}
 
   /* ====== PLANTA: una mano, guantes, poca luz ======
@@ -360,6 +396,7 @@
 
   <nav id="pestanas">
     <button id="t-res"    aria-selected="false">Resumen</button>
+    <button id="t-prodn"  aria-selected="false">Producción</button>
     <button id="t-planta" aria-selected="false">Planta</button>
     <button id="t-stock" aria-selected="true">Stock</button>
     <button id="t-mov"   aria-selected="false">Movimiento</button>
@@ -408,7 +445,7 @@
         <h2>Actividad de los últimos 7 días <small id="b-act-n"></small></h2>
         <button type="button" class="boton2" data-exportar="act" hidden>Exportar</button>
       </div>
-      <p class="ayuda">Movimientos registrados (cargados) por día. En rojo, los días sin ningún registro.</p>
+      <p class="ayuda">Movimientos registrados (cargados) por día. En rojo, los días hábiles sin ningún registro.</p>
       <div id="b-act-lista"><p class="comp-vacia">Cargando…</p></div>
     </div>
     <div class="bloque" id="b-quieto">
@@ -422,6 +459,21 @@
         <button type="button" class="boton2" data-ver="quieto" hidden></button>
       </div>
     </div>
+  </section>
+
+  <!-- ====== PRODUCCIÓN (admin y gerencia) ====== -->
+  <section id="p-prodn" hidden>
+    <label for="pr-pt">Productos terminados a producir</label>
+    <input id="pr-pt" autocomplete="off" placeholder="Buscá por código o descripción">
+    <div class="sugerencias" id="pr-pt-sug" hidden></div>
+    <p class="ayuda">Podés elegir varios: las piezas que se repiten aparecen una sola vez.</p>
+    <div class="chips" id="pr-elegidos"></div>
+    <div class="barra-stock">
+      <p id="pr-resumen" class="resumen" aria-live="polite"></p>
+      <button type="button" class="boton2" id="pr-exportar" hidden>Exportar</button>
+    </div>
+    <div id="pr-aviso"></div>
+    <div id="pr-lista"><p class="vacio">Elegí uno o más productos terminados para ver sus piezas.</p></div>
   </section>
 
   <!-- ====== STOCK ====== -->
@@ -758,12 +810,12 @@ let filas = [];
 
 // ---------- pestañas según rol ----------
 // Esto solo arma la pantalla: lo que cada rol puede hacer lo bloquea la base con RLS.
-const tabs = [['t-res','p-res'],['t-planta','p-planta'],['t-stock','p-stock'],['t-mov','p-mov'],['t-libro','p-libro'],['t-prod','p-prod'],['t-edit','p-edit'],['t-etq','p-etq'],['t-pend','p-pend'],['t-usr','p-usr']];
+const tabs = [['t-res','p-res'],['t-prodn','p-prodn'],['t-planta','p-planta'],['t-stock','p-stock'],['t-mov','p-mov'],['t-libro','p-libro'],['t-prod','p-prod'],['t-edit','p-edit'],['t-etq','p-etq'],['t-pend','p-pend'],['t-usr','p-usr']];
 // La primera de cada lista es la que se abre al entrar.
 const PERMISOS = {
   planta:   ['t-planta', 't-stock'],
-  admin:    ['t-res', 't-stock', 't-planta', 't-mov', 't-libro', 't-prod', 't-edit', 't-etq', 't-pend', 't-usr'],
-  gerencia: ['t-res', 't-stock', 't-libro'],
+  admin:    ['t-res', 't-prodn', 't-stock', 't-planta', 't-mov', 't-libro', 't-prod', 't-edit', 't-etq', 't-pend', 't-usr'],
+  gerencia: ['t-res', 't-prodn', 't-stock', 't-libro'],
 };
 const NOMBRE_ROL = { planta: 'Planta', admin: 'Administración', gerencia: 'Gerencia' };
 let permitidas = [];
@@ -931,7 +983,8 @@ function pintar(){
   $('lista').innerHTML = filas.length === 0
     ? '<p class="vacio">Sin resultados.</p>'
     : filas.map(f => `
-        <div class="fila">
+        <div class="fila" data-pieza="${esc(f.codigo)}" role="button" tabindex="0" aria-expanded="false"
+             title="Tocá para ver en qué productos terminados se usa">
           <div class="texto">
             <div class="codigo">${esc(f.codigo)}${f.tipo ? `<span class="tipo">${esc(f.tipo)}</span>` : ''}<button type="button" class="copiar" data-copiar="${esc(f.codigo)}" aria-label="Copiar el código ${esc(f.codigo)}">Copiar</button></div>
             <div class="desc">${esc(f.descripcion)}</div>
@@ -1018,12 +1071,42 @@ async function copiarTexto(texto){
 }
 $('lista').addEventListener('click', async e => {
   const b = e.target.closest('[data-copiar]');
-  if (!b) return;
+  if (!b) { const fila = e.target.closest('[data-pieza]'); if (fila) verTerminados(fila); return; }
   const ok = await copiarTexto(b.dataset.copiar);
   b.textContent = ok ? 'Copiado ✓' : 'No se pudo';
   b.classList.toggle('ok', ok);
   clearTimeout(b._t);
   b._t = setTimeout(() => { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1500);
+});
+
+// ---------- Stock: productos terminados de una pieza ----------
+// Se abre debajo de la fila al tocarla. Lo arma la base
+// (terminados_de_pieza, sql/produccion.sql), para cualquier rol.
+const ptDePieza = new Map();   // código → filas, para no volver a pedirlo
+async function verTerminados(fila){
+  const codigo = fila.dataset.pieza;
+  const abierto = fila.getAttribute('aria-expanded') === 'true';
+  fila.nextElementSibling?.classList.contains('fila-pt') && fila.nextElementSibling.remove();
+  fila.setAttribute('aria-expanded', String(!abierto));
+  if (abierto) return;
+  const caja = document.createElement('div');
+  caja.className = 'fila-pt';
+  caja.textContent = 'Buscando…';
+  fila.after(caja);
+  let datos = ptDePieza.get(codigo);
+  if (!datos) {
+    const { data, error } = await db.rpc('terminados_de_pieza', { p_codigo: codigo });
+    if (error) { caja.textContent = 'No se pudo consultar: ' + error.message; return; }
+    datos = data;
+    ptDePieza.set(codigo, datos);
+  }
+  caja.innerHTML = datos.length
+    ? `Se usa en ${datos.length === 1 ? 'un producto terminado' : `${datos.length} productos terminados`}:<ul>` +
+      datos.map(t => `<li><strong>${esc(t.producto_terminado)}</strong> ${esc(t.descripcion ?? '')} <small>· lleva ${esc(t.cantidad)}</small></li>`).join('') + '</ul>'
+    : '<small>No está asociada a ningún producto terminado.</small>';
+}
+$('lista').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-pieza]')) { e.preventDefault(); verTerminados(e.target); }
 });
 
 // ---------- ETIQUETAS (admin) ----------
@@ -2771,12 +2854,15 @@ async function resActividad(n){
   if (error) { $('b-act-lista').innerHTML = `<p class="comp-vacia">${esc(error.message)}</p>`; exp.hidden = true; return; }
   resActividadFilas = data;
   const max = Math.max(1, ...data.map(d => Number(d.registros)));
-  const vacios = data.filter(d => Number(d.registros) === 0).length;
-  $('b-act-n').textContent = vacios ? `(${vacios} ${vacios === 1 ? 'día' : 'días'} sin registros)` : '';
+  // Sábado y domingo sin registros es lo normal: no cuentan como alerta.
+  const esFinde = f => [0, 6].includes(new Date(f + 'T12:00:00').getDay());
+  const vacios = data.filter(d => Number(d.registros) === 0 && !esFinde(d.dia)).length;
+  $('b-act-n').textContent = vacios ? `(${vacios} ${vacios === 1 ? 'día hábil' : 'días hábiles'} sin registros)` : '';
   const nombreDia = f => new Date(f + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'short', day: '2-digit', month: '2-digit' });
   $('b-act-lista').innerHTML = data.map(d => {
     const c = Number(d.registros);
-    return `<div class="dia${c === 0 ? ' vacio' : ''}">
+    const clase = c > 0 ? '' : esFinde(d.dia) ? ' finde' : ' vacio';
+    return `<div class="dia${clase}">
       <span>${esc(nombreDia(d.dia))}</span>
       <span>${c === 0 ? '<div class="barra" title="Sin registros"></div>' : `<div class="barra" style="width:${Math.max(2, Math.round(100 * c / max))}%"></div>`}</span>
       <span class="n">${c === 0 ? '0' : c.toLocaleString('es-AR')}</span>
@@ -2785,8 +2871,124 @@ async function resActividad(n){
   exp.hidden = false;
 }
 
+// ============================================================
+//  PRODUCCIÓN (admin y gerencia)
+// ============================================================
+// Se eligen uno o más productos terminados; la base devuelve sus piezas
+// (piezas_de_terminados, sql/produccion.sql): una fila por pieza aunque
+// se repita, con "usos" = en cuáles se usa y cuántas lleva cada uno.
+// Se trae por páginas, como todo lo que puede pasar de 1000 filas.
+const NOMBRE_TIPO = { COR: 'Cortes', SE: 'Semielaborados', ACC: 'Accesorios', MP: 'Materias primas' };
+const prElegidos = new Map();   // código → { codigo, descripcion }
+let prPiezas = [], prIncompleto = null, prTurno = 0;
+
+crearBuscadorPT('pr-pt', t => {
+  prElegidos.set(t.codigo, t);
+  $('pr-pt').value = '';
+  prCargar();
+});
+$('pr-elegidos').addEventListener('click', e => {
+  const b = e.target.closest('[data-quitar-pt]');
+  if (!b) return;
+  prElegidos.delete(b.dataset.quitarPt);
+  prCargar();
+});
+
+function prPintarElegidos(){
+  $('pr-elegidos').innerHTML = [...prElegidos.values()].map(t => `
+    <span class="chip"><strong>${esc(t.codigo)}</strong> ${esc(t.descripcion ?? '')}
+      <button type="button" data-quitar-pt="${esc(t.codigo)}" aria-label="Quitar ${esc(t.codigo)}">✕</button></span>`).join('');
+}
+
+const prFalta = p => Number(p.stock) <= 0;
+
+async function prCargar(){
+  const n = ++prTurno;
+  prPintarElegidos();
+  $('pr-aviso').innerHTML = '';
+  $('pr-exportar').hidden = true;
+  prPiezas = []; prIncompleto = null;
+  const codigos = [...prElegidos.keys()];
+  if (!codigos.length) {
+    $('pr-resumen').innerHTML = '';
+    $('pr-lista').innerHTML = '<p class="vacio">Elegí uno o más productos terminados para ver sus piezas.</p>';
+    return;
+  }
+  $('pr-lista').innerHTML = '<p class="vacio">Buscando piezas…</p>';
+  const res = await traerCompleto(c =>
+    db.rpc('piezas_de_terminados', { p_terminados: codigos }, c ? { count: 'exact' } : undefined));
+  if (n !== prTurno) return;
+  if (res.error && !res.filas) { $('pr-lista').innerHTML = ''; avisar('pr-aviso', 'No se pudieron traer las piezas:\n' + res.error.message, false); return; }
+  prPiezas = res.filas;
+  prIncompleto = resultadoIncompleto(res);
+  prPintar();
+}
+
+function prUsos(p){
+  // Con un solo producto elegido alcanza con la cantidad; con varios, en cuáles.
+  const usos = p.usos ?? [];
+  if (prElegidos.size === 1) return `Lleva ${esc(usos[0]?.cantidad ?? '—')} por unidad`;
+  return 'Se usa en: ' + usos.map(u => `<strong>${esc(u.producto_terminado)}</strong> ×${esc(u.cantidad)}`).join(' · ');
+}
+
+function prPintar(){
+  const fmt = v => v.toLocaleString('es-AR');
+  const faltan = prPiezas.filter(prFalta).length;
+  const nPT = prElegidos.size;
+  $('pr-resumen').innerHTML = prIncompleto
+    ? textoIncompleto(prIncompleto, 'los productos elegidos')
+    : `${nPT} ${nPT === 1 ? 'producto terminado' : 'productos terminados'} · <strong>${fmt(prPiezas.length)}</strong> ${prPiezas.length === 1 ? 'pieza' : 'piezas'}` +
+      (faltan ? ` · <strong style="color:var(--alarma)">${fmt(faltan)} sin stock</strong>` : ' · todas con stock');
+  $('pr-exportar').hidden = !!prIncompleto || prPiezas.length === 0;
+
+  if (!prPiezas.length) { $('pr-lista').innerHTML = '<p class="vacio">Los productos elegidos no tienen piezas asociadas en la composición.</p>'; return; }
+
+  // Agrupado por tipo, en el orden COR, SE, ACC, MP. Dentro de cada grupo,
+  // primero lo que falta (frena la producción), después por código.
+  const orden = ['COR', 'SE', 'ACC', 'MP'];
+  const tipos = [...new Set(prPiezas.map(p => p.tipo ?? ''))]
+    .sort((a, b) => (orden.indexOf(a) + 1 || 99) - (orden.indexOf(b) + 1 || 99));
+  $('pr-lista').innerHTML = tipos.map(tipo => {
+    const piezas = prPiezas.filter(p => (p.tipo ?? '') === tipo)
+      .sort((a, b) => (prFalta(b) - prFalta(a)) || a.codigo.localeCompare(b.codigo));
+    const f = piezas.filter(prFalta).length;
+    return `<section class="pr-grupo">
+      <h2>${esc(tipo || 'Sin tipo')} · ${esc(NOMBRE_TIPO[tipo] ?? '')}<small>(${piezas.length})</small>
+        ${f ? `<small class="falta">${f} sin stock</small>` : ''}</h2>
+      ${piezas.map(p => `
+        <div class="pr-pieza${prFalta(p) ? ' falta' : ''}">
+          <div class="texto">
+            <div class="cod">${esc(p.codigo)}${prFalta(p) ? `<span class="aviso-falta">${Number(p.stock) < 0 ? 'NEGATIVO' : 'SIN STOCK'}</span>` : ''}${p.activo === false ? '<span class="etiqueta">inactivo</span>' : ''}</div>
+            <div class="desc">${esc(p.descripcion ?? '')}</div>
+            ${p.etapa && p.etapa.trim() ? `<div class="etapa">Etapa: ${esc(p.etapa)}</div>` : ''}
+            <div class="usos">${prUsos(p)}</div>
+          </div>
+          <div class="pos">${esc(p.posicion ?? '—')}</div>
+          <div class="cant">${Number(p.stock).toLocaleString('es-AR')}</div>
+        </div>`).join('')}
+    </section>`;
+  }).join('');
+}
+
+$('pr-exportar').onclick = () => {
+  if (prIncompleto || !prPiezas.length) return;
+  const filasCSV = prPiezas.map(p => ({
+    ...p,
+    usos_txt: (p.usos ?? []).map(u => `${u.producto_terminado} x${u.cantidad}`).join(', '),
+    falta: prFalta(p),
+  }));
+  descargarCSV(['produccion', ...prElegidos.keys()].slice(0, 6),
+    [['Tipo', 'tipo'], ['Código', 'codigo'], ['Descripción', 'descripcion'], ['Etapa', 'etapa'],
+     ['Posición', 'posicion'], ['Stock', 'stock', 'numero'], ['Sin stock', 'falta', 'sino'],
+     ['Se usa en', 'usos_txt']], filasCSV);
+};
+
 function mostrarLogin(){
   $('app').hidden = true;
+  prTurno++; prElegidos.clear(); prPiezas = []; ptDePieza.clear();
+  $('pr-elegidos').innerHTML = ''; $('pr-resumen').innerHTML = ''; $('pr-aviso').innerHTML = '';
+  $('pr-lista').innerHTML = '<p class="vacio">Elegí uno o más productos terminados para ver sus piezas.</p>';
+  $('pr-exportar').hidden = true;
   resTurno++;
   Object.keys(resEstado).forEach(k => delete resEstado[k]);
   resActividadFilas = [];
