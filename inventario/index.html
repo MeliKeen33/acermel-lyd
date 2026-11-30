@@ -76,6 +76,11 @@
     color:var(--gris);border-radius:3px;font:inherit;font-size:.7rem;cursor:pointer;vertical-align:1px}
   .copiar:focus-visible{outline:2px solid var(--accion);outline-offset:2px}
   .copiar.ok{color:var(--accion);border-color:var(--accion)}
+  /* Cuántos productos terminados usan la pieza; 0 = falta cargar la relación */
+  .pt-n{display:inline-block;margin-left:.4rem;padding:0 .35rem;border-radius:2px;font-size:.7rem;font-weight:600;
+    border:1px solid var(--linea);color:var(--gris);vertical-align:1px;white-space:nowrap}
+  .pt-n.cero{border-color:var(--alarma);background:var(--alarma);color:#fff}
+  .filtros.uno button{flex:0 1 auto;padding-left:.9rem;padding-right:.9rem}
   .fila .etapa{color:var(--gris);font-size:.75rem;margin-top:.15rem;
     white-space:normal;overflow-wrap:anywhere}
   .filtros{display:flex;gap:.35rem;margin-top:.5rem}
@@ -492,6 +497,9 @@
       <button type="button" data-origen="comprado"  aria-pressed="false">Comprado</button>
       <button type="button" data-origen="importado" aria-pressed="false">Importado</button>
     </div>
+    <div class="filtros uno">
+      <button type="button" id="filtro-sinpt" aria-pressed="false">Solo piezas sin productos terminados</button>
+    </div>
     <div class="barra-stock">
       <p id="resumen" class="resumen" aria-live="polite"></p>
       <button type="button" class="boton2" id="exportar" hidden>Exportar</button>
@@ -866,6 +874,7 @@ const PAGINA = 1000;
 const TIPO_INICIAL = 'COR';
 let filtroTipo = TIPO_INICIAL;
 let filtroOrigen = '';        // '' = todos
+let filtroSinPT = false;      // solo piezas sin productos terminados asociados
 let stockIncompleto = null;   // null = completo; si no, {cargados, total, error}
 let turnoStock = 0;
 let esperaStock;
@@ -873,15 +882,17 @@ let esperaStock;
 const textoBuscado = () => limpiarBusqueda($('buscar').value);
 
 // Misma consulta para Stock y Etiquetas: texto, tipo y origen combinados.
-function consultaStockCon({ texto, tipo, origen }, conteo){
+function consultaStockCon({ texto, tipo, origen, sinPT }, conteo){
   let q = db.from('stock_detalle').select('*', conteo ? { count: 'exact' } : undefined);
   if (texto) q = q.or(`codigo.ilike.*${texto}*,descripcion.ilike.*${texto}*`);
   if (tipo) q = q.eq('tipo', tipo);
   if (origen) q = q.eq('origen', origen);
+  // terminados lo calcula la vista en la misma consulta (sql/stock_detalle.sql).
+  if (sinPT) q = q.eq('terminados', 0);
   return q.order('codigo');
 }
 const consultaStock = conteo =>
-  consultaStockCon({ texto: textoBuscado(), tipo: filtroTipo, origen: filtroOrigen }, conteo);
+  consultaStockCon({ texto: textoBuscado(), tipo: filtroTipo, origen: filtroOrigen, sinPT: filtroSinPT }, conteo);
 
 // Grupo de botones de filtro: marca el elegido y avisa el valor.
 function grupoFiltro(id, atributo, alCambiar){
@@ -937,6 +948,7 @@ function textoIncompleto({ cargados, total, error }, filtro){
 
 async function cargarStock(){
   const n = ++turnoStock;
+  ptDePieza.clear();
   // Sin filtros es el catálogo completo: traerCompleto lo pide por páginas
   // hasta llegar al total que informa la base (Supabase corta en 1000).
   $('lista').innerHTML = '<p class="vacio">Buscando…</p>';
@@ -953,11 +965,21 @@ async function cargarStock(){
   pintar();
 }
 
+// Cuántos productos terminados usan la pieza. 0 se destaca: falta cargar la relación.
+function etiquetaPT(n){
+  if (n === null || n === undefined) return '';
+  const c = Number(n);
+  return c === 0
+    ? '<span class="pt-n cero" title="Todavía no se cargó en qué productos terminados se usa">Sin PT</span>'
+    : `<span class="pt-n" title="Se usa en ${c} ${c === 1 ? 'producto terminado' : 'productos terminados'}">${c} PT</span>`;
+}
+
 // Describe qué se está contando: siempre lo filtrado.
 function describirFiltro(){
   const partes = [];
   if (filtroTipo) partes.push(`tipo ${filtroTipo}`);
   if (filtroOrigen) partes.push(`origen ${filtroOrigen}`);
+  if (filtroSinPT) partes.push('sin productos terminados');
   const t = $('buscar').value.trim();
   if (t) partes.push(`«${esc(t)}»`);
   return partes.join(' y ');
@@ -983,10 +1005,10 @@ function pintar(){
   $('lista').innerHTML = filas.length === 0
     ? '<p class="vacio">Sin resultados.</p>'
     : filas.map(f => `
-        <div class="fila" data-pieza="${esc(f.codigo)}" role="button" tabindex="0" aria-expanded="false"
+        <div class="fila" data-pieza="${esc(f.codigo)}" data-pt="${f.terminados ?? ''}" role="button" tabindex="0" aria-expanded="false"
              title="Tocá para ver en qué productos terminados se usa">
           <div class="texto">
-            <div class="codigo">${esc(f.codigo)}${f.tipo ? `<span class="tipo">${esc(f.tipo)}</span>` : ''}<button type="button" class="copiar" data-copiar="${esc(f.codigo)}" aria-label="Copiar el código ${esc(f.codigo)}">Copiar</button></div>
+            <div class="codigo">${esc(f.codigo)}${f.tipo ? `<span class="tipo">${esc(f.tipo)}</span>` : ''}${etiquetaPT(f.terminados)}<button type="button" class="copiar" data-copiar="${esc(f.codigo)}" aria-label="Copiar el código ${esc(f.codigo)}">Copiar</button></div>
             <div class="desc">${esc(f.descripcion)}</div>
             ${f.etapa && f.etapa.trim() ? `<div class="etapa">Etapa: ${esc(f.etapa)}</div>` : ''}
           </div>
@@ -1045,14 +1067,21 @@ const COLUMNAS_STOCK = [
   ['Código', 'codigo'], ['Descripción', 'descripcion'], ['Tipo', 'tipo'],
   ['Origen', 'origen'], ['Posición', 'posicion'], ['Etapa', 'etapa'],
   ['Stock', 'stock', 'numero'], ['Último movimiento', 'ultimo_movimiento', 'fecha'],
+  ['Productos terminados', 'terminados', 'numero'],
 ];
 $('exportar').onclick = () => {
   if (stockIncompleto || filas.length === 0) return;
-  descargarCSV(['stock', filtroTipo, filtroOrigen, $('buscar').value.trim()], COLUMNAS_STOCK, filas);
+  descargarCSV(['stock', filtroTipo, filtroOrigen, filtroSinPT ? 'sin-PT' : '', $('buscar').value.trim()], COLUMNAS_STOCK, filas);
 };
 
 grupoFiltro('filtro-tipo', 'tipo', v => { filtroTipo = v; clearTimeout(esperaStock); cargarStock(); });
 grupoFiltro('filtro-origen', 'origen', v => { filtroOrigen = v; clearTimeout(esperaStock); cargarStock(); });
+$('filtro-sinpt').onclick = () => {
+  filtroSinPT = !filtroSinPT;
+  $('filtro-sinpt').setAttribute('aria-pressed', String(filtroSinPT));
+  clearTimeout(esperaStock);
+  cargarStock();
+};
 
 // ---------- copiar código ----------
 async function copiarTexto(texto){
@@ -1093,6 +1122,15 @@ async function verTerminados(fila){
   caja.className = 'fila-pt';
   caja.textContent = 'Buscando…';
   fila.after(caja);
+  // Si la cuenta del listado es 0 no hace falta preguntar: falta cargar la relación.
+  if (fila.dataset.pt === '0') {
+    const puedeEditar = permitidas.includes('t-edit');
+    caja.innerHTML = '<strong style="color:var(--alarma)">Todavía no tiene productos terminados asociados.</strong>' +
+      (puedeEditar
+        ? `<br><button type="button" class="boton2" data-editar="${esc(codigo)}" style="margin-top:.5rem">Cargarlos en Editar producto</button>`
+        : '<br><small>Avisale a administración para que los cargue.</small>');
+    return;
+  }
   let datos = ptDePieza.get(codigo);
   if (!datos) {
     const { data, error } = await db.rpc('terminados_de_pieza', { p_codigo: codigo });
@@ -1102,9 +1140,21 @@ async function verTerminados(fila){
   }
   caja.innerHTML = datos.length
     ? `Se usa en ${datos.length === 1 ? 'un producto terminado' : `${datos.length} productos terminados`}:<ul>` +
-      datos.map(t => `<li><strong>${esc(t.producto_terminado)}</strong> ${esc(t.descripcion ?? '')} <small>· lleva ${esc(t.cantidad)}</small></li>`).join('') + '</ul>'
+      datos.map(t => `<li><strong>${esc(t.producto_terminado)}</strong> ${esc(t.descripcion ?? '')}</li>`).join('') + '</ul>'
     : '<small>No está asociada a ningún producto terminado.</small>';
 }
+// Acceso directo a la ficha del producto, para cargar su composición.
+async function irAEditar(codigo){
+  $('e-buscar').value = codigo;
+  abrir('t-edit');
+  await abrirFicha(codigo);
+  $('e-comp-pt')?.focus();
+}
+$('lista').addEventListener('click', e => {
+  const b = e.target.closest('[data-editar]');
+  if (b) { e.stopPropagation(); irAEditar(b.dataset.editar); }
+}, true);
+
 $('lista').addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-pieza]')) { e.preventDefault(); verTerminados(e.target); }
 });
@@ -2995,7 +3045,8 @@ function mostrarLogin(){
   $('p-login').hidden = false;
   permitidas = [];
   filas = [];
-  filtroTipo = TIPO_INICIAL; filtroOrigen = '';
+  filtroTipo = TIPO_INICIAL; filtroOrigen = ''; filtroSinPT = false;
+  $('filtro-sinpt').setAttribute('aria-pressed', 'false');
   $('buscar').value = '';
   $('filtro-tipo').querySelectorAll('[data-tipo]')
     .forEach(x => x.setAttribute('aria-pressed', x.dataset.tipo === TIPO_INICIAL));
